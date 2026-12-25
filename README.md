@@ -18,7 +18,6 @@ irl links "Read https://example.com/post?utm_source=news&id=7 and https://exampl
 # https://example.com
 
 irl links --keep-tracking "https://example.com/?utm_source=news"
-irl links --strip "https://example.com/?utm_source=news&id=7"
 
 irl slug "Grüße aus Köln"          # gruesse-aus-koeln
 irl words notes.txt --json         # {"words": 120, ...}

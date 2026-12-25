@@ -31,8 +31,6 @@ def build_parser() -> argparse.ArgumentParser:
     p_links.add_argument("input", nargs="?", help="file, text, or - for stdin")
     p_links.add_argument("--keep-tracking", action="store_true",
                          help="keep utm_* and other tracking parameters")
-    p_links.add_argument("--strip", action="store_true",
-                         help="print one link per line and remove tracking parameters")
 
     p_slug = sub.add_parser("slug", help="make a URL-safe slug from text")
     p_slug.add_argument("input", nargs="?", help="file, text, or - for stdin")
