@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import unquote_plus, urlsplit, urlunsplit
 
 URL_RE = re.compile(r"https?://[^\s<>\"']+")
 
@@ -25,22 +25,36 @@ def is_tracking_key(key: str) -> bool:
     return key in TRACKING_KEYS or key.startswith(TRACKING_PREFIXES)
 
 
+def _trim_trailing(url: str) -> str:
+    """Drop sentence punctuation after a link, but keep balanced brackets."""
+    while url and url[-1] in _TRAILING:
+        if url[-1] == ")" and url.count("(") >= url.count(")"):
+            break
+        url = url[:-1]
+    return url
+
+
 def strip_tracking(url: str) -> str:
     """Return url without tracking query parameters, keeping all other parts."""
     parts = urlsplit(url)
     if not parts.query:
         return url
-    kept = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
-            if not is_tracking_key(k)]
+    kept = []
+    for pair in parts.query.split("&"):
+        if not pair:
+            continue
+        key = unquote_plus(pair.split("=", 1)[0])
+        if not is_tracking_key(key):
+            kept.append(pair)
     return urlunsplit((parts.scheme, parts.netloc, parts.path,
-                       urlencode(kept), parts.fragment))
+                       "&".join(kept), parts.fragment))
 
 
 def extract_links(text: str, keep_tracking: bool = False) -> list[str]:
     """Return unique http(s) links from text in order of first appearance."""
     found: list[str] = []
     for match in URL_RE.finditer(text):
-        url = match.group(0).rstrip(_TRAILING)
+        url = _trim_trailing(match.group(0))
         if not keep_tracking:
             url = strip_tracking(url)
         if url not in found:
